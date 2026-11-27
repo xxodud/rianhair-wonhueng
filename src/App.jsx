@@ -11,7 +11,11 @@ import FaqPage from './pages/FaqPage';
 import LocationPage from './pages/LocationPage';
 import RecruitPage from './pages/RecruitPage';
 import LocalizedHomePage from './pages/LocalizedHomePage';
-import { SERVICE_PAGES } from './data/siteData';
+import {
+  getLangFromPath,
+  stripLangPrefix,
+  SERVICE_PAGES_I18N,
+} from './data/i18nData';
 
 function normalizePath(rawPath) {
   if (!rawPath || rawPath === '/') return '/';
@@ -30,6 +34,9 @@ export default function App() {
     dialogTitle: '시술 사진 크게 보기',
   });
 
+  const activeLang = getLangFromPath(currentPath);
+  const basePath = stripLangPrefix(currentPath);
+
   useEffect(() => {
     const handlePopState = () => {
       if (modalState.isOpen) {
@@ -45,6 +52,10 @@ export default function App() {
   const handleNavigate = useCallback((targetPath) => {
     const [pathPart, hashPart] = targetPath.split('#');
     const normalized = normalizePath(pathPart || '/');
+    const prevBase = stripLangPrefix(window.location.pathname);
+    const nextBase = stripLangPrefix(normalized);
+    const isSamePageLangSwitch = prevBase === nextBase && !hashPart;
+
     window.history.pushState({}, '', targetPath);
     setCurrentPath(normalized);
 
@@ -57,7 +68,7 @@ export default function App() {
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }
       }, 60);
-    } else {
+    } else if (!isSamePageLangSwitch) {
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
   }, []);
@@ -82,94 +93,80 @@ export default function App() {
     setModalState((prev) => ({ ...prev, index: newIndex }));
   }, []);
 
+  const servicePagesForLang = SERVICE_PAGES_I18N[activeLang] || SERVICE_PAGES_I18N.ko;
+
   const renderPage = () => {
-    switch (currentPath) {
+    switch (basePath) {
       case '/':
-        return <HomePage onNavigate={handleNavigate} />;
+        return activeLang === 'ko' ? (
+          <HomePage onNavigate={handleNavigate} />
+        ) : (
+          <LocalizedHomePage lang={activeLang} onNavigate={handleNavigate} />
+        );
       case '/cut/':
-      case '/en/cut/':
-      case '/ja/cut/':
-      case '/zh/cut/':
         return (
           <ServicePage
-            pageData={SERVICE_PAGES.cut}
+            lang={activeLang}
+            pageData={servicePagesForLang.cut}
             onNavigate={handleNavigate}
             onOpenPortfolio={handleOpenPortfolio}
           />
         );
       case '/perm/':
-      case '/en/perm/':
-      case '/ja/perm/':
-      case '/zh/perm/':
         return (
           <ServicePage
-            pageData={SERVICE_PAGES.perm}
+            lang={activeLang}
+            pageData={servicePagesForLang.perm}
             onNavigate={handleNavigate}
             onOpenPortfolio={handleOpenPortfolio}
           />
         );
       case '/color/':
-      case '/en/color/':
-      case '/ja/color/':
-      case '/zh/color/':
         return (
           <ServicePage
-            pageData={SERVICE_PAGES.color}
+            lang={activeLang}
+            pageData={servicePagesForLang.color}
             onNavigate={handleNavigate}
             onOpenPortfolio={handleOpenPortfolio}
           />
         );
       case '/clinic/':
-      case '/en/clinic/':
-      case '/ja/clinic/':
-      case '/zh/clinic/':
         return (
           <ServicePage
-            pageData={SERVICE_PAGES.clinic}
+            lang={activeLang}
+            pageData={servicePagesForLang.clinic}
             onNavigate={handleNavigate}
             onOpenPortfolio={handleOpenPortfolio}
           />
         );
       case '/designers/':
-      case '/en/designers/':
-      case '/ja/designers/':
-      case '/zh/designers/':
         return (
           <DesignersPage
+            lang={activeLang}
             onNavigate={handleNavigate}
             onOpenPortfolio={handleOpenPortfolio}
           />
         );
       case '/gallery/':
-      case '/en/gallery/':
-      case '/ja/gallery/':
-      case '/zh/gallery/':
         return (
           <GalleryPage
+            lang={activeLang}
             onNavigate={handleNavigate}
             onOpenPortfolio={handleOpenPortfolio}
           />
         );
       case '/faq/':
-      case '/en/faq/':
-      case '/ja/faq/':
-      case '/zh/faq/':
-        return <FaqPage onNavigate={handleNavigate} />;
+        return <FaqPage lang={activeLang} onNavigate={handleNavigate} />;
       case '/location/':
-      case '/en/location/':
-      case '/ja/location/':
-      case '/zh/location/':
-        return <LocationPage onNavigate={handleNavigate} />;
+        return <LocationPage lang={activeLang} onNavigate={handleNavigate} />;
       case '/recruit/':
-        return <RecruitPage onNavigate={handleNavigate} />;
-      case '/en/':
-        return <LocalizedHomePage lang="en" onNavigate={handleNavigate} />;
-      case '/ja/':
-        return <LocalizedHomePage lang="ja" onNavigate={handleNavigate} />;
-      case '/zh/':
-        return <LocalizedHomePage lang="zh" onNavigate={handleNavigate} />;
+        return <RecruitPage lang={activeLang} onNavigate={handleNavigate} />;
       default:
-        return <HomePage onNavigate={handleNavigate} />;
+        return activeLang === 'ko' ? (
+          <HomePage onNavigate={handleNavigate} />
+        ) : (
+          <LocalizedHomePage lang={activeLang} onNavigate={handleNavigate} />
+        );
     }
   };
 
@@ -177,8 +174,8 @@ export default function App() {
     <>
       <Header currentPath={currentPath} onNavigate={handleNavigate} />
       {renderPage()}
-      <Footer onNavigate={handleNavigate} />
-      <FixedBar />
+      <Footer lang={activeLang} onNavigate={handleNavigate} />
+      <FixedBar lang={activeLang} />
       <PortfolioModal
         modalState={modalState}
         onClose={handleClosePortfolio}

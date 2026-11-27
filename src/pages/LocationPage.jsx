@@ -1,15 +1,18 @@
 import React, { useEffect } from 'react';
 import { PHONE_DISPLAY, PHONE_HREF, NAVER_PLACE_URL, assetUrl } from '../data/siteData';
+import { UI_LABELS, buildLangPath } from '../data/i18nData';
 import BookingBanner from '../components/BookingBanner';
 
-export default function LocationPage({ onNavigate }) {
-  useEffect(() => {
-    document.title = '오시는 길 · 원흥역 1번 출구 도보 3분 | 리안헤어 원흥역점';
-  }, []);
+export default function LocationPage({ lang = 'ko', onNavigate }) {
+  const ui = UI_LABELS[lang] || UI_LABELS.ko;
 
-  const handleNav = (e, path) => {
+  useEffect(() => {
+    document.title = `${ui.locTitle} | ${ui.locStoreName}`;
+  }, [ui]);
+
+  const handleNav = (e, basePath) => {
     e.preventDefault();
-    onNavigate(path);
+    onNavigate(buildLangPath(basePath, lang));
   };
 
   return (
@@ -17,16 +20,14 @@ export default function LocationPage({ onNavigate }) {
       <div className="page-head">
         <div className="wrap">
           <div className="eyebrow">Location</div>
-          <h1>오시는 길</h1>
-          <p>
-            3호선 원흥역 1번 출구 도보 3분, 센트럴푸르지오 상가 B동 218,219호입니다.
-          </p>
+          <h1>{ui.locTitle}</h1>
+          <p>{ui.locDesc}</p>
           <nav className="breadcrumb" aria-label="현재 위치">
-            <a href="/" onClick={(e) => handleNav(e, '/')}>
-              홈
+            <a href={buildLangPath('/', lang)} onClick={(e) => handleNav(e, '/')}>
+              {ui.homeBreadcrumb}
             </a>
             <span className="sep">/</span>
-            <span>오시는 길</span>
+            <span>{ui.locTitle}</span>
           </nav>
         </div>
       </div>
@@ -38,7 +39,7 @@ export default function LocationPage({ onNavigate }) {
             <div>
               <div className="map-kakao">
                 <iframe
-                  title="리안헤어 원흥역점 위치 지도"
+                  title={ui.locStoreName}
                   className="map-frame"
                   src="https://maps.google.com/maps?q=37.6490495,126.8758822&z=16&output=embed"
                   loading="lazy"
@@ -56,10 +57,10 @@ export default function LocationPage({ onNavigate }) {
                 >
                   <div>
                     <strong style={{ color: 'var(--ink)' }}>
-                      리안헤어 원흥역점
+                      {ui.locStoreName}
                     </strong>{' '}
                     <span style={{ color: 'var(--ink-soft)', marginLeft: '6px' }}>
-                      경기 고양시 덕양구 원흥 5로 25 센트럴푸르지오 상가 B동 218,219호
+                      {ui.locAddress}
                     </span>
                   </div>
                   <a
@@ -72,7 +73,7 @@ export default function LocationPage({ onNavigate }) {
                       whiteSpace: 'nowrap',
                     }}
                   >
-                    길찾기 →
+                    {ui.directionsBtn}
                   </a>
                 </div>
               </div>
@@ -83,36 +84,34 @@ export default function LocationPage({ onNavigate }) {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  네이버지도 길찾기
+                  {ui.naverMapBtn}
                 </a>
                 <a
                   href="https://map.kakao.com/link/search/%EB%A6%AC%EC%95%88%ED%97%A4%EC%96%B4%20%EC%9B%90%ED%9D%A5%EC%97%AD%EC%A0%90"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  카카오맵 길찾기
+                  {ui.kakaoMapBtn}
                 </a>
                 <a
                   href="https://maps.google.com/maps?q=37.6490495,126.8758822&z=17"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  구글맵 Google Maps
+                  {ui.googleMapBtn}
                 </a>
               </div>
             </div>
 
-            {/* Right Info Column (PDF Page 17, 18) */}
+            {/* Right Info Column */}
             <div>
               <ul className="loc-info">
                 <li>
-                  <b>주소</b>
-                  <span>
-                    경기 고양시 덕양구 원흥 5로 25 센트럴푸르지오 상가 B동 218,219호
-                  </span>
+                  <b>{ui.lblAddress}</b>
+                  <span>{ui.locAddress}</span>
                 </li>
                 <li>
-                  <b>전화</b>
+                  <b>{ui.lblPhone}</b>
                   <span>
                     <a
                       href={PHONE_HREF}
@@ -127,17 +126,17 @@ export default function LocationPage({ onNavigate }) {
                   </span>
                 </li>
                 <li>
-                  <b>지하철</b>
-                  <span>3호선 원흥역 1번 출구 도보 3분</span>
+                  <b>{ui.lblSubway}</b>
+                  <span>{ui.valSubway}</span>
                 </li>
                 <li>
-                  <b>주차</b>
+                  <b>{ui.lblParking}</b>
                   <span>
-                    상가 주차장 이용 가능 (무료주차 최대 5시간 지원)
+                    {ui.valParking1}
                     <br />
-                    · 지하 주차장: 왼쪽 끝 B동 엘리베이터 이용
-                    <br />· 지상주차장: 3번 게이트(중앙광장)로 나온 뒤 왼쪽 코너를
-                    지나 상가 입구(아케이드) 엘리베이터 이용
+                    {ui.valParking2}
+                    <br />
+                    {ui.valParking3}
                   </span>
                 </li>
               </ul>
@@ -151,38 +150,16 @@ export default function LocationPage({ onNavigate }) {
                     fontSize: '15px',
                   }}
                 >
-                  영업시간 (365일 연중무휴)
+                  {ui.lblHours}
                 </b>
                 <table>
                   <tbody>
-                    <tr>
-                      <td>월요일</td>
-                      <td>10:00 – 20:00</td>
-                    </tr>
-                    <tr>
-                      <td>화요일</td>
-                      <td>10:00 – 20:00</td>
-                    </tr>
-                    <tr>
-                      <td>수요일</td>
-                      <td>10:00 – 20:00</td>
-                    </tr>
-                    <tr>
-                      <td>목요일</td>
-                      <td>10:00 – 20:00</td>
-                    </tr>
-                    <tr>
-                      <td>금요일</td>
-                      <td>10:00 – 20:00</td>
-                    </tr>
-                    <tr>
-                      <td>토요일</td>
-                      <td>10:00 – 20:00</td>
-                    </tr>
-                    <tr>
-                      <td>일요일</td>
-                      <td>10:00 – 20:00</td>
-                    </tr>
+                    {ui.days.map((dayName) => (
+                      <tr key={dayName}>
+                        <td>{dayName}</td>
+                        <td>10:00 – 20:00</td>
+                      </tr>
+                    ))}
                   </tbody>
                 </table>
               </div>
@@ -196,10 +173,8 @@ export default function LocationPage({ onNavigate }) {
         <div className="wrap">
           <div className="sec-head">
             <div className="eyebrow">Store</div>
-            <h2>매장 찾아오기</h2>
-            <p>
-              원흥역 1번 출구 도보 3분, 원흥 센트럴푸르지오 상가 B동 2층(218, 219호)입니다.
-            </p>
+            <h2>{ui.storeFindTitle}</h2>
+            <p>{ui.storeFindDesc}</p>
           </div>
           <div className="service-photos">
             <img
@@ -227,9 +202,7 @@ export default function LocationPage({ onNavigate }) {
         </div>
       </section>
 
-      <BookingBanner
-        subtext="365일 연중무휴 · 영업시간 10:00 – 20:00 · 원흥역 1번 출구 도보 3분"
-      />
+      <BookingBanner lang={lang} />
     </main>
   );
 }

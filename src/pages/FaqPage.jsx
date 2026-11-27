@@ -1,15 +1,18 @@
 import React, { useEffect } from 'react';
-import { FAQS, PHONE_DISPLAY } from '../data/siteData';
+import { UI_LABELS, FAQS_I18N, buildLangPath } from '../data/i18nData';
 import BookingBanner from '../components/BookingBanner';
 
-export default function FaqPage({ onNavigate }) {
-  useEffect(() => {
-    document.title = '원흥역 미용실 자주 묻는 질문 | 리안헤어 원흥역점';
-  }, []);
+export default function FaqPage({ lang = 'ko', onNavigate }) {
+  const ui = UI_LABELS[lang] || UI_LABELS.ko;
+  const faqs = FAQS_I18N[lang] || FAQS_I18N.ko;
 
-  const handleNav = (e, path) => {
+  useEffect(() => {
+    document.title = `${ui.faqTitle} | ${ui.locStoreName}`;
+  }, [ui]);
+
+  const handleNav = (e, basePath) => {
     e.preventDefault();
-    onNavigate(path);
+    onNavigate(buildLangPath(basePath, lang));
   };
 
   return (
@@ -17,17 +20,14 @@ export default function FaqPage({ onNavigate }) {
       <div className="page-head">
         <div className="wrap">
           <div className="eyebrow">FAQ</div>
-          <h1>자주 묻는 질문</h1>
-          <p>
-            궁금하신 점이 더 있으시면 전화 {PHONE_DISPLAY} 또는 네이버 플레이스
-            문의로 편하게 물어봐 주세요.
-          </p>
+          <h1>{ui.faqTitle}</h1>
+          <p>{ui.faqPageDesc}</p>
           <nav className="breadcrumb" aria-label="현재 위치">
-            <a href="/" onClick={(e) => handleNav(e, '/')}>
-              홈
+            <a href={buildLangPath('/', lang)} onClick={(e) => handleNav(e, '/')}>
+              {ui.homeBreadcrumb}
             </a>
             <span className="sep">/</span>
-            <span>자주 묻는 질문</span>
+            <span>{ui.faqTitle}</span>
           </nav>
         </div>
       </div>
@@ -35,7 +35,7 @@ export default function FaqPage({ onNavigate }) {
       <section>
         <div className="wrap">
           <div className="faq-list">
-            {FAQS.map((faq, idx) => (
+            {faqs.map((faq, idx) => (
               <details key={idx} open={idx === 0}>
                 <summary>{faq.q}</summary>
                 <div className="faq-a">{faq.a}</div>
@@ -46,8 +46,9 @@ export default function FaqPage({ onNavigate }) {
       </section>
 
       <BookingBanner
-        titleLine1="답을 찾지 못하셨나요?"
-        titleLine2="전화 또는 네이버 예약으로 편하게 문의해 주세요"
+        lang={lang}
+        titleLine1={ui.faqBanner1}
+        titleLine2={ui.faqBanner2}
       />
     </main>
   );

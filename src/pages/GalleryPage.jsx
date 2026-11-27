@@ -1,19 +1,28 @@
 import React, { useEffect } from 'react';
+import { NAVER_PLACE_URL, BOOKING_URL } from '../data/siteData';
 import {
-  GALLERY_FIGURES,
-  GALLERY_CATEGORIES,
-  NAVER_PLACE_URL,
-  BOOKING_URL,
-} from '../data/siteData';
+  UI_LABELS,
+  GALLERY_FIGURES_I18N,
+  GALLERY_CATEGORIES_I18N,
+  buildLangPath,
+} from '../data/i18nData';
 
-export default function GalleryPage({ onNavigate, onOpenPortfolio }) {
+export default function GalleryPage({
+  lang = 'ko',
+  onNavigate,
+  onOpenPortfolio,
+}) {
+  const ui = UI_LABELS[lang] || UI_LABELS.ko;
+  const figures = GALLERY_FIGURES_I18N[lang] || GALLERY_FIGURES_I18N.ko;
+  const categories = GALLERY_CATEGORIES_I18N[lang] || GALLERY_CATEGORIES_I18N.ko;
+
   useEffect(() => {
-    document.title = '원흥역 헤어 스타일 갤러리 | 리안헤어 원흥역점';
-  }, []);
+    document.title = `${ui.galleryTitle} | ${ui.locStoreName}`;
+  }, [ui]);
 
-  const handleNav = (e, path) => {
+  const handleNav = (e, basePath) => {
     e.preventDefault();
-    onNavigate(path);
+    onNavigate(buildLangPath(basePath, lang));
   };
 
   return (
@@ -21,17 +30,14 @@ export default function GalleryPage({ onNavigate, onOpenPortfolio }) {
       <div className="page-head">
         <div className="wrap">
           <div className="eyebrow">Gallery</div>
-          <h1>시술 갤러리</h1>
-          <p>
-            리안헤어 원흥역점의 시술 결과와 매장 공간입니다. 최신 스타일과 생생한 후기는
-            네이버 플레이스에서 확인하실 수 있습니다.
-          </p>
+          <h1>{ui.galleryTitle}</h1>
+          <p>{ui.galleryDesc}</p>
           <nav className="breadcrumb" aria-label="현재 위치">
-            <a href="/" onClick={(e) => handleNav(e, '/')}>
-              홈
+            <a href={buildLangPath('/', lang)} onClick={(e) => handleNav(e, '/')}>
+              {ui.homeBreadcrumb}
             </a>
             <span className="sep">/</span>
-            <span>갤러리</span>
+            <span>{ui.galleryBreadcrumb}</span>
           </nav>
         </div>
       </div>
@@ -40,7 +46,7 @@ export default function GalleryPage({ onNavigate, onOpenPortfolio }) {
       <section>
         <div className="wrap">
           <div className="gallery-grid">
-            {GALLERY_FIGURES.map((fig, idx) => (
+            {figures.map((fig, idx) => (
               <figure key={idx}>
                 <img
                   src={fig.src}
@@ -54,10 +60,9 @@ export default function GalleryPage({ onNavigate, onOpenPortfolio }) {
             ))}
           </div>
 
-          {/* PDF Page 14: 네이버 플레이스 리뷰만 남겨주세요 */}
           <div className="gallery-links">
             <a href={NAVER_PLACE_URL} target="_blank" rel="noopener noreferrer">
-              네이버 플레이스 리뷰
+              {ui.naverPlaceReview}
             </a>
           </div>
         </div>
@@ -68,10 +73,10 @@ export default function GalleryPage({ onNavigate, onOpenPortfolio }) {
         <div className="wrap">
           <div className="sec-head">
             <div className="eyebrow">Styles</div>
-            <h2>시술별 사진</h2>
+            <h2>{ui.stylesByCat}</h2>
           </div>
 
-          {GALLERY_CATEGORIES.map((cat) => (
+          {categories.map((cat) => (
             <div key={cat.title}>
               <h3 className="gallery-cat">{cat.title}</h3>
               <div className="pf pf-gal">
@@ -86,7 +91,7 @@ export default function GalleryPage({ onNavigate, onOpenPortfolio }) {
                           onOpenPortfolio(
                             cat.items,
                             idx,
-                            `${cat.title} 시술 갤러리`
+                            `${cat.title}`
                           );
                         }}
                       >
@@ -97,7 +102,7 @@ export default function GalleryPage({ onNavigate, onOpenPortfolio }) {
                           height="600"
                           loading="lazy"
                         />
-                        <span className="pf-zoom">크게 보기</span>
+                        <span className="pf-zoom">{ui.zoomFull}</span>
                       </a>
                       <div className="pf-menu">
                         {item.style} · {item.des} {item.desTitle}
@@ -114,17 +119,14 @@ export default function GalleryPage({ onNavigate, onOpenPortfolio }) {
       {/* Bottom CTA */}
       <div className="service-cta">
         <div className="wrap">
-          <p>
-            마음에 드는 스타일이 있으셨다면, 캡처해서 상담 때 보여주세요. 모발
-            상태에 맞게 구현해 드립니다.
-          </p>
+          <p>{ui.galleryCtaDesc}</p>
           <a
             className="btn btn-wood"
             href={BOOKING_URL}
             target="_blank"
             rel="noopener noreferrer"
           >
-            스타일 상담 예약하기
+            {ui.galleryCtaBtn}
           </a>
         </div>
       </div>

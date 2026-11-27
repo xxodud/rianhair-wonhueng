@@ -1,22 +1,26 @@
 import React from 'react';
-import { BOOKING_URL, PHONE_DISPLAY, PHONE_HREF } from '../data/siteData';
+import { BOOKING_URL, PHONE_HREF } from '../data/siteData';
+import { UI_LABELS } from '../data/i18nData';
 
 export default function BookingBanner({
-  titleLine1 = '방문 전 예약하시면 기다림 없이',
-  titleLine2 = '바로 시술받으실 수 있습니다',
-  subtext = '365일 연중무휴 · 영업시간 10:00 – 20:00 · 원흥역 1번출구 도보 3분',
-  bookLabel = '네이버 예약하기',
-  callLabel = `전화 ${PHONE_DISPLAY}`,
+  lang = 'ko',
+  titleLine1,
+  titleLine2,
+  subtext,
+  bookLabel,
+  callLabel,
 }) {
+  const ui = UI_LABELS[lang] || UI_LABELS.ko;
+
   return (
     <section style={{ padding: 0 }}>
       <div className="booking-banner">
         <h2>
-          {titleLine1}
+          {titleLine1 || ui.bannerTitle1}
           <br />
-          {titleLine2}
+          {titleLine2 || ui.bannerTitle2}
         </h2>
-        <p>{subtext}</p>
+        <p>{subtext || ui.bannerSub}</p>
         <div className="btns">
           <a
             className="btn btn-white"
@@ -24,10 +28,10 @@ export default function BookingBanner({
             target="_blank"
             rel="noopener noreferrer"
           >
-            {bookLabel}
+            {bookLabel || ui.bookOnNaver}
           </a>
           <a className="btn btn-outline-light" href={PHONE_HREF}>
-            {callLabel}
+            {callLabel || ui.bannerCall}
           </a>
         </div>
       </div>

@@ -2,21 +2,22 @@ import React, { useEffect } from 'react';
 import {
   assetUrl,
   BOOKING_URL,
-  DESIGNERS,
   LOCALIZED_CONTENT,
 } from '../data/siteData';
+import { DESIGNERS_I18N, buildLangPath } from '../data/i18nData';
 import BookingBanner from '../components/BookingBanner';
 
 export default function LocalizedHomePage({ lang = 'en', onNavigate }) {
   const data = LOCALIZED_CONTENT[lang] || LOCALIZED_CONTENT.en;
+  const designers = DESIGNERS_I18N[lang] || DESIGNERS_I18N.en;
 
   useEffect(() => {
     document.title = data.metaTitle;
   }, [data]);
 
-  const handleNav = (e, path) => {
+  const handleNav = (e, basePath) => {
     e.preventDefault();
-    onNavigate(path);
+    onNavigate(buildLangPath(basePath, lang));
   };
 
   return (
@@ -30,7 +31,7 @@ export default function LocalizedHomePage({ lang = 'en', onNavigate }) {
           playsInline
           preload="metadata"
           poster={assetUrl('/images/hero-poster.jpg')}
-          aria-label="RIAHN Hair Wonheung video"
+          aria-label="RIAHN Hair Wonheung Station video"
         >
           <source src={assetUrl('/images/hero.mp4')} type="video/mp4" />
         </video>
@@ -70,7 +71,7 @@ export default function LocalizedHomePage({ lang = 'en', onNavigate }) {
           <p>{data.about.p2}</p>
           <a
             className="more"
-            href="/location/"
+            href={buildLangPath('/location/', lang)}
             onClick={(e) => handleNav(e, '/location/')}
           >
             {data.about.more}
@@ -78,7 +79,7 @@ export default function LocalizedHomePage({ lang = 'en', onNavigate }) {
         </div>
       </section>
 
-      <section id="services">
+      <section id="services" style={{ paddingTop: 0 }}>
         <div className="wrap">
           <div className="sec-head">
             <div className="eyebrow">{data.servicesHead.eyebrow}</div>
@@ -86,34 +87,43 @@ export default function LocalizedHomePage({ lang = 'en', onNavigate }) {
             <p>{data.servicesHead.p}</p>
           </div>
           <div className="card-grid cols-4">
-            {data.services.map((svc) => (
-              <a
-                key={svc.path}
-                href={svc.path}
-                className="card"
-                onClick={(e) => handleNav(e, svc.path)}
-              >
-                <img
-                  src={svc.img}
-                  alt={svc.title}
-                  width="1000"
-                  height="750"
-                  loading="lazy"
-                />
-                <div className="card-body">
-                  <div className="tag">{svc.tag}</div>
-                  <h3>{svc.title}</h3>
-                  <p>{svc.desc}</p>
-                  <div className="from">{svc.from}</div>
-                  <span className="more">{svc.more}</span>
-                </div>
-              </a>
-            ))}
+            {data.services.map((svc) => {
+              const target = buildLangPath(svc.path, lang);
+              return (
+                <a
+                  key={svc.path}
+                  href={target}
+                  className="card"
+                  onClick={(e) => handleNav(e, svc.path)}
+                >
+                  <img
+                    src={svc.img}
+                    alt={svc.title}
+                    width="1000"
+                    height="750"
+                    loading="lazy"
+                  />
+                  <div className="card-body">
+                    <div className="tag">{svc.tag}</div>
+                    <h3>{svc.title}</h3>
+                    <p>{svc.desc}</p>
+                    <div className="from">{svc.from}</div>
+                    <span className="more">{svc.more}</span>
+                  </div>
+                </a>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      <section>
+      <section
+        style={{
+          background: 'var(--bg-card)',
+          borderTop: '1px solid var(--line-soft)',
+          borderBottom: '1px solid var(--line-soft)',
+        }}
+      >
         <div className="wrap">
           <div className="sec-head">
             <div className="eyebrow">{data.designersHead.eyebrow}</div>
@@ -121,7 +131,7 @@ export default function LocalizedHomePage({ lang = 'en', onNavigate }) {
             <p>{data.designersHead.p}</p>
           </div>
           <div className="designer-grid">
-            {DESIGNERS.map((d) => (
+            {designers.map((d) => (
               <article key={d.id} className="designer-card">
                 <img
                   src={d.img}
@@ -143,7 +153,7 @@ export default function LocalizedHomePage({ lang = 'en', onNavigate }) {
           <p style={{ textAlign: 'center', marginTop: '28px' }}>
             <a
               className="btn btn-outline"
-              href="/designers/"
+              href={buildLangPath('/designers/', lang)}
               onClick={(e) => handleNav(e, '/designers/')}
             >
               {data.designersHead.allBtn}
@@ -153,6 +163,7 @@ export default function LocalizedHomePage({ lang = 'en', onNavigate }) {
       </section>
 
       <BookingBanner
+        lang={lang}
         titleLine1={data.ctaBanner.h2Line1}
         titleLine2={data.ctaBanner.h2Line2}
         subtext={data.ctaBanner.p}

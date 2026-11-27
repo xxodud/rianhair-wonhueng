@@ -5,22 +5,58 @@ import {
   PHONE_HREF,
   NAVER_PLACE_URL,
 } from '../data/siteData';
+import { UI_LABELS, buildLangPath } from '../data/i18nData';
 
-const FOOTER_LINKS = [
-  { label: '커트', path: '/cut/' },
-  { label: '펌', path: '/perm/' },
-  { label: '염색', path: '/color/' },
-  { label: '클리닉', path: '/clinic/' },
-  { label: '디자이너', path: '/designers/' },
-  { label: '갤러리', path: '/gallery/' },
-  { label: 'FAQ', path: '/faq/' },
-  { label: '오시는길', path: '/location/' },
-];
+const FOOTER_NAV = {
+  ko: [
+    { label: '커트', base: '/cut/' },
+    { label: '펌', base: '/perm/' },
+    { label: '염색', base: '/color/' },
+    { label: '클리닉', base: '/clinic/' },
+    { label: '디자이너', base: '/designers/' },
+    { label: '갤러리', base: '/gallery/' },
+    { label: 'FAQ', base: '/faq/' },
+    { label: '오시는길', base: '/location/' },
+  ],
+  en: [
+    { label: 'Cut', base: '/cut/' },
+    { label: 'Perm', base: '/perm/' },
+    { label: 'Color', base: '/color/' },
+    { label: 'Clinic', base: '/clinic/' },
+    { label: 'Stylists', base: '/designers/' },
+    { label: 'Gallery', base: '/gallery/' },
+    { label: 'FAQ', base: '/faq/' },
+    { label: 'Location', base: '/location/' },
+  ],
+  ja: [
+    { label: 'カット', base: '/cut/' },
+    { label: 'パーマ', base: '/perm/' },
+    { label: 'カラー', base: '/color/' },
+    { label: 'クリニック', base: '/clinic/' },
+    { label: 'スタイリスト', base: '/designers/' },
+    { label: 'ギャラリー', base: '/gallery/' },
+    { label: 'FAQ', base: '/faq/' },
+    { label: 'アクセス', base: '/location/' },
+  ],
+  zh: [
+    { label: '剪发', base: '/cut/' },
+    { label: '烫发', base: '/perm/' },
+    { label: '染发', base: '/color/' },
+    { label: '护理', base: '/clinic/' },
+    { label: '发型师', base: '/designers/' },
+    { label: '作品集', base: '/gallery/' },
+    { label: 'FAQ', base: '/faq/' },
+    { label: '到店路线', base: '/location/' },
+  ],
+};
 
-export default function Footer({ onNavigate }) {
-  const handleNav = (e, path) => {
+export default function Footer({ lang = 'ko', onNavigate }) {
+  const ui = UI_LABELS[lang] || UI_LABELS.ko;
+  const links = FOOTER_NAV[lang] || FOOTER_NAV.ko;
+
+  const handleNav = (e, basePath) => {
     e.preventDefault();
-    onNavigate(path);
+    onNavigate(buildLangPath(basePath, lang));
   };
 
   return (
@@ -35,49 +71,50 @@ export default function Footer({ onNavigate }) {
               height="215"
               loading="lazy"
             />
-            <span>RIAHN HAIR 원흥역점</span>
+            <span>{ui.footerBrand}</span>
           </div>
-          {/* PDF Page 19 */}
           <p style={{ marginTop: '12px' }}>
-            경기 고양시 덕양구 원흥 5로 25 센트럴푸르지오상가 B동 218,219호
+            {ui.locAddress}
             <br />
-            전화{' '}
+            {ui.lblPhone}{' '}
             <a
               href={PHONE_HREF}
               style={{ color: '#fff', fontWeight: 600 }}
             >
               {PHONE_DISPLAY}
             </a>{' '}
-            · 365일 연중무휴 · 영업시간 10:00 – 20:00 · 원흥역 1번출구 도보 3분
+            · {ui.footerHours}
           </p>
           <nav className="footer-nav" style={{ marginTop: '14px' }} aria-label="푸터 메뉴">
-            {FOOTER_LINKS.map((item) => (
-              <a
-                key={item.path}
-                href={item.path}
-                onClick={(e) => handleNav(e, item.path)}
-              >
-                {item.label}
-              </a>
-            ))}
+            {links.map((item) => {
+              const target = buildLangPath(item.base, lang);
+              return (
+                <a
+                  key={item.base}
+                  href={target}
+                  onClick={(e) => handleNav(e, item.base)}
+                >
+                  {item.label}
+                </a>
+              );
+            })}
           </nav>
         </div>
 
         <div className="footer-right">
-          {/* PDF Page 19: 인스타그램, 유튜브, 네이버 블로그는 지워주세요 -> 네이버 플레이스만 유지 */}
           <div className="footer-sns">
             <a href={NAVER_PLACE_URL} target="_blank" rel="noopener noreferrer">
-              네이버 플레이스
+              {ui.footerNaverPlace}
             </a>
           </div>
-          {/* PDF Page 20 */}
           <div className="biz" style={{ marginTop: '18px' }}>
-            상호: 리안헤어 원흥역점 · 대표: 김현이
+            {ui.footerBiz1}
             <br />
-            소재지: 경기 고양시 덕양구 원흥 5로 25 센트럴푸르지오상가 B동 218,219호
+            {ui.footerBiz2}
             <br />
-            사업자등록번호: 223-07-37623 · 전화{' '}
-            <a href={PHONE_HREF}>{PHONE_DISPLAY}</a> · 이메일{' '}
+            {ui.footerBiz3Prefix}
+            <a href={PHONE_HREF}>{PHONE_DISPLAY}</a>
+            {ui.footerBiz3Email}
             <a href="mailto:gong_ju0902@naver.com">gong_ju0902@naver.com</a>
           </div>
           <div className="copy" style={{ marginTop: '8px' }}>

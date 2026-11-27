@@ -1,7 +1,16 @@
 import React, { useEffect } from 'react';
-import { BOOKING_URL, FAQS } from '../data/siteData';
+import { BOOKING_URL } from '../data/siteData';
+import { UI_LABELS, FAQS_I18N, buildLangPath } from '../data/i18nData';
 
-export default function ServicePage({ pageData, onNavigate, onOpenPortfolio }) {
+export default function ServicePage({
+  pageData,
+  lang = 'ko',
+  onNavigate,
+  onOpenPortfolio,
+}) {
+  const ui = UI_LABELS[lang] || UI_LABELS.ko;
+  const faqs = FAQS_I18N[lang] || FAQS_I18N.ko;
+
   useEffect(() => {
     if (pageData?.metaTitle) {
       document.title = pageData.metaTitle;
@@ -10,9 +19,9 @@ export default function ServicePage({ pageData, onNavigate, onOpenPortfolio }) {
 
   if (!pageData) return null;
 
-  const handleNav = (e, path) => {
+  const handleNav = (e, basePath) => {
     e.preventDefault();
-    onNavigate(path);
+    onNavigate(buildLangPath(basePath, lang));
   };
 
   return (
@@ -24,8 +33,8 @@ export default function ServicePage({ pageData, onNavigate, onOpenPortfolio }) {
           <h1>{pageData.title}</h1>
           <p>{pageData.desc}</p>
           <nav className="breadcrumb" aria-label="현재 위치">
-            <a href="/" onClick={(e) => handleNav(e, '/')}>
-              홈
+            <a href={buildLangPath('/', lang)} onClick={(e) => handleNav(e, '/')}>
+              {ui.homeBreadcrumb}
             </a>
             <span className="sep">/</span>
             <span>{pageData.breadcrumb}</span>
@@ -68,15 +77,15 @@ export default function ServicePage({ pageData, onNavigate, onOpenPortfolio }) {
         <div className="wrap">
           <div className="sec-head">
             <div className="eyebrow">Price</div>
-            <h2>가격 및 소요시간</h2>
-            <p>썸네일 사진을 누르시면 시술 결과를 크게 보실 수 있습니다.</p>
+            <h2>{ui.priceSectionTitle}</h2>
+            <p>{ui.priceSectionDesc}</p>
           </div>
 
           <table className="price-table">
             <thead>
               <tr>
-                <th>시술명</th>
-                <th>가격 · 소요시간</th>
+                <th>{ui.thService}</th>
+                <th>{ui.thPriceTime}</th>
               </tr>
             </thead>
             <tbody>
@@ -105,7 +114,7 @@ export default function ServicePage({ pageData, onNavigate, onOpenPortfolio }) {
                                     onOpenPortfolio(
                                       row.portfolio,
                                       pIdx,
-                                      `${row.name} 시술 사진`
+                                      `${row.name}`
                                     );
                                   }}
                                 >
@@ -116,7 +125,7 @@ export default function ServicePage({ pageData, onNavigate, onOpenPortfolio }) {
                                     height="600"
                                     loading="lazy"
                                   />
-                                  <span className="pf-zoom">크게</span>
+                                  <span className="pf-zoom">{ui.zoomShort}</span>
                                 </a>
                               </li>
                             ))}
@@ -129,7 +138,7 @@ export default function ServicePage({ pageData, onNavigate, onOpenPortfolio }) {
                                     onOpenPortfolio(
                                       row.portfolio,
                                       3,
-                                      `${row.name} 시술 사진`
+                                      `${row.name}`
                                     )
                                   }
                                 >
@@ -190,7 +199,7 @@ export default function ServicePage({ pageData, onNavigate, onOpenPortfolio }) {
             target="_blank"
             rel="noopener noreferrer"
           >
-            네이버 예약하기
+            {ui.bookOnNaver}
           </a>
         </div>
       </div>
@@ -200,10 +209,10 @@ export default function ServicePage({ pageData, onNavigate, onOpenPortfolio }) {
         <div className="wrap">
           <div className="sec-head">
             <div className="eyebrow">FAQ</div>
-            <h2>자주 묻는 질문</h2>
+            <h2>{ui.faqTitle}</h2>
           </div>
           <div className="faq-list">
-            {FAQS.slice(0, 4).map((faq, idx) => (
+            {faqs.slice(0, 4).map((faq, idx) => (
               <details key={idx}>
                 <summary>{faq.q}</summary>
                 <div className="faq-a">{faq.a}</div>
@@ -212,7 +221,7 @@ export default function ServicePage({ pageData, onNavigate, onOpenPortfolio }) {
           </div>
           <p style={{ textAlign: 'center', marginTop: '24px' }}>
             <a
-              href="/faq/"
+              href={buildLangPath('/faq/', lang)}
               style={{
                 fontSize: '14px',
                 fontWeight: 600,
@@ -221,7 +230,7 @@ export default function ServicePage({ pageData, onNavigate, onOpenPortfolio }) {
               }}
               onClick={(e) => handleNav(e, '/faq/')}
             >
-              전체 FAQ 보기 →
+              {ui.viewAllFaq}
             </a>
           </p>
         </div>

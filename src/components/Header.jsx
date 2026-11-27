@@ -1,37 +1,123 @@
 import React, { useState, useEffect } from 'react';
-import { assetUrl, LOCALIZED_CONTENT } from '../data/siteData';
+import { assetUrl } from '../data/siteData';
+import { getLangFromPath, stripLangPrefix, buildLangPath } from '../data/i18nData';
 
-const KO_DESKTOP_LINKS = [
-  { label: '홈', path: '/' },
-  { label: '커트', path: '/cut/' },
-  { label: '펌', path: '/perm/' },
-  { label: '염색', path: '/color/' },
-  { label: '클리닉', path: '/clinic/' },
-  { label: '디자이너', path: '/designers/' },
-  { label: '갤러리', path: '/gallery/' },
-  { label: 'FAQ', path: '/faq/' },
-  { label: '오시는길', path: '/location/' },
-  { label: '채용', path: '/recruit/' },
-];
-
-const KO_MOBILE_LINKS = [
-  { label: '홈', path: '/' },
-  { label: '커트 안내', path: '/cut/' },
-  { label: '펌 안내', path: '/perm/' },
-  { label: '염색 안내', path: '/color/' },
-  { label: '클리닉·두피케어', path: '/clinic/' },
-  { label: '디자이너 소개', path: '/designers/' },
-  { label: '갤러리', path: '/gallery/' },
-  { label: '자주 묻는 질문', path: '/faq/' },
-  { label: '오시는 길', path: '/location/' },
-  { label: '인재채용', path: '/recruit/' },
-];
+const NAV_ITEMS = {
+  ko: {
+    branch: '원흥역점',
+    desktop: [
+      { label: '홈', base: '/' },
+      { label: '커트', base: '/cut/' },
+      { label: '펌', base: '/perm/' },
+      { label: '염색', base: '/color/' },
+      { label: '클리닉', base: '/clinic/' },
+      { label: '디자이너', base: '/designers/' },
+      { label: '갤러리', base: '/gallery/' },
+      { label: 'FAQ', base: '/faq/' },
+      { label: '오시는길', base: '/location/' },
+      { label: '채용', base: '/recruit/' },
+    ],
+    mobile: [
+      { label: '홈', base: '/' },
+      { label: '커트 안내', base: '/cut/' },
+      { label: '펌 안내', base: '/perm/' },
+      { label: '염색 안내', base: '/color/' },
+      { label: '클리닉·두피케어', base: '/clinic/' },
+      { label: '디자이너 소개', base: '/designers/' },
+      { label: '갤러리', base: '/gallery/' },
+      { label: '자주 묻는 질문', base: '/faq/' },
+      { label: '오시는 길', base: '/location/' },
+      { label: '인재채용', base: '/recruit/' },
+    ],
+  },
+  en: {
+    branch: 'Wonheung Stn.',
+    desktop: [
+      { label: 'Home', base: '/' },
+      { label: 'Cut', base: '/cut/' },
+      { label: 'Perm', base: '/perm/' },
+      { label: 'Color', base: '/color/' },
+      { label: 'Clinic', base: '/clinic/' },
+      { label: 'Stylists', base: '/designers/' },
+      { label: 'Gallery', base: '/gallery/' },
+      { label: 'FAQ', base: '/faq/' },
+      { label: 'Location', base: '/location/' },
+      { label: 'Careers', base: '/recruit/' },
+    ],
+    mobile: [
+      { label: 'Home', base: '/' },
+      { label: 'Haircut Guide', base: '/cut/' },
+      { label: 'Perm & Straightening', base: '/perm/' },
+      { label: 'Hair Color Guide', base: '/color/' },
+      { label: 'Clinic & Scalp Care', base: '/clinic/' },
+      { label: 'Our Stylists', base: '/designers/' },
+      { label: 'Gallery', base: '/gallery/' },
+      { label: 'FAQ', base: '/faq/' },
+      { label: 'Location & Directions', base: '/location/' },
+      { label: 'Careers', base: '/recruit/' },
+    ],
+  },
+  ja: {
+    branch: 'ウォンフン駅店',
+    desktop: [
+      { label: 'ホーム', base: '/' },
+      { label: 'カット', base: '/cut/' },
+      { label: 'パーマ', base: '/perm/' },
+      { label: 'カラー', base: '/color/' },
+      { label: 'クリニック', base: '/clinic/' },
+      { label: 'スタイリスト', base: '/designers/' },
+      { label: 'ギャラリー', base: '/gallery/' },
+      { label: 'FAQ', base: '/faq/' },
+      { label: 'アクセス', base: '/location/' },
+      { label: '採用', base: '/recruit/' },
+    ],
+    mobile: [
+      { label: 'ホーム', base: '/' },
+      { label: 'カットのご案内', base: '/cut/' },
+      { label: 'パーマのご案内', base: '/perm/' },
+      { label: 'カラーのご案内', base: '/color/' },
+      { label: 'クリニック・頭皮ケア', base: '/clinic/' },
+      { label: 'スタイリスト紹介', base: '/designers/' },
+      { label: 'ギャラリー', base: '/gallery/' },
+      { label: 'よくあるご質問', base: '/faq/' },
+      { label: 'アクセス', base: '/location/' },
+      { label: '採用情報', base: '/recruit/' },
+    ],
+  },
+  zh: {
+    branch: '元兴站店',
+    desktop: [
+      { label: '首页', base: '/' },
+      { label: '剪发', base: '/cut/' },
+      { label: '烫发', base: '/perm/' },
+      { label: '染发', base: '/color/' },
+      { label: '护理', base: '/clinic/' },
+      { label: '发型师', base: '/designers/' },
+      { label: '作品集', base: '/gallery/' },
+      { label: 'FAQ', base: '/faq/' },
+      { label: '到店路线', base: '/location/' },
+      { label: '招聘', base: '/recruit/' },
+    ],
+    mobile: [
+      { label: '首页', base: '/' },
+      { label: '剪发指南', base: '/cut/' },
+      { label: '烫发·拉直指南', base: '/perm/' },
+      { label: '染发指南', base: '/color/' },
+      { label: '发质护理·头皮SPA', base: '/clinic/' },
+      { label: '发型师介绍', base: '/designers/' },
+      { label: '作品集', base: '/gallery/' },
+      { label: '常见问题', base: '/faq/' },
+      { label: '到店路线', base: '/location/' },
+      { label: '人才招聘', base: '/recruit/' },
+    ],
+  },
+};
 
 const LANGS = [
-  { label: 'KO', path: '/', code: 'ko' },
-  { label: 'EN', path: '/en/', code: 'en' },
-  { label: 'JA', path: '/ja/', code: 'ja' },
-  { label: '中文', path: '/zh/', code: 'zh' },
+  { label: 'KO', code: 'ko' },
+  { label: 'EN', code: 'en' },
+  { label: 'JA', code: 'ja' },
+  { label: '中文', code: 'zh' },
 ];
 
 export default function Header({ currentPath, onNavigate }) {
@@ -41,24 +127,15 @@ export default function Header({ currentPath, onNavigate }) {
     setMenuOpen(false);
   }, [currentPath]);
 
-  const activeLang = currentPath.startsWith('/en')
-    ? 'en'
-    : currentPath.startsWith('/ja')
-    ? 'ja'
-    : currentPath.startsWith('/zh')
-    ? 'zh'
-    : 'ko';
+  const activeLang = getLangFromPath(currentPath);
+  const currentBasePath = stripLangPrefix(currentPath);
+  const navConfig = NAV_ITEMS[activeLang] || NAV_ITEMS.ko;
+  const homePath = buildLangPath('/', activeLang);
 
-  const localized = activeLang !== 'ko' ? LOCALIZED_CONTENT[activeLang] : null;
-  const desktopLinks = localized ? localized.nav : KO_DESKTOP_LINKS;
-  const mobileLinks = localized ? localized.nav : KO_MOBILE_LINKS;
-  const branchText = localized ? localized.branchLabel : '원흥역점';
-  const homePath = localized ? `/${activeLang}/` : '/';
-
-  const handleLinkClick = (e, path) => {
+  const handleLinkClick = (e, targetPath) => {
     e.preventDefault();
     setMenuOpen(false);
-    onNavigate(path);
+    onNavigate(targetPath);
   };
 
   return (
@@ -75,22 +152,19 @@ export default function Header({ currentPath, onNavigate }) {
             width="600"
             height="215"
           />
-          <span className="branch">{branchText}</span>
+          <span className="branch">{navConfig.branch}</span>
         </a>
 
         <nav className="gnb" aria-label="주 메뉴">
-          {desktopLinks.map((item) => {
-            const isActive =
-              item.path === '/'
-                ? currentPath === '/'
-                : currentPath === item.path ||
-                  currentPath === item.path.replace(/\/$/, '');
+          {navConfig.desktop.map((item) => {
+            const fullPath = buildLangPath(item.base, activeLang);
+            const isActive = currentBasePath === item.base;
             return (
               <a
-                key={item.path}
-                href={item.path}
+                key={item.base}
+                href={fullPath}
                 className={isActive ? 'active' : ''}
-                onClick={(e) => handleLinkClick(e, item.path)}
+                onClick={(e) => handleLinkClick(e, fullPath)}
               >
                 {item.label}
               </a>
@@ -100,16 +174,20 @@ export default function Header({ currentPath, onNavigate }) {
 
         <div className="header-right">
           <div className="lang-switch" aria-label="Language">
-            {LANGS.map((l) => (
-              <a
-                key={l.code}
-                href={l.path}
-                className={activeLang === l.code ? 'on' : ''}
-                onClick={(e) => handleLinkClick(e, l.path)}
-              >
-                {l.label}
-              </a>
-            ))}
+            {LANGS.map((l) => {
+              // Stay on the exact same page when switching language!
+              const targetLangPath = buildLangPath(currentBasePath, l.code);
+              return (
+                <a
+                  key={l.code}
+                  href={targetLangPath}
+                  className={activeLang === l.code ? 'on' : ''}
+                  onClick={(e) => handleLinkClick(e, targetLangPath)}
+                >
+                  {l.label}
+                </a>
+              );
+            })}
           </div>
 
           <button
@@ -131,34 +209,34 @@ export default function Header({ currentPath, onNavigate }) {
         id="mobileNav"
         aria-label="모바일 메뉴"
       >
-        {mobileLinks.map((item) => {
-          const isActive =
-            item.path === '/'
-              ? currentPath === '/'
-              : currentPath === item.path ||
-                currentPath === item.path.replace(/\/$/, '');
+        {navConfig.mobile.map((item) => {
+          const fullPath = buildLangPath(item.base, activeLang);
+          const isActive = currentBasePath === item.base;
           return (
             <a
-              key={item.path}
-              href={item.path}
+              key={item.base}
+              href={fullPath}
               className={isActive ? 'active' : ''}
-              onClick={(e) => handleLinkClick(e, item.path)}
+              onClick={(e) => handleLinkClick(e, fullPath)}
             >
               {item.label}
             </a>
           );
         })}
         <div className="lang-row">
-          {LANGS.map((l) => (
-            <a
-              key={l.code}
-              href={l.path}
-              className={activeLang === l.code ? 'on' : ''}
-              onClick={(e) => handleLinkClick(e, l.path)}
-            >
-              {l.label}
-            </a>
-          ))}
+          {LANGS.map((l) => {
+            const targetLangPath = buildLangPath(currentBasePath, l.code);
+            return (
+              <a
+                key={l.code}
+                href={targetLangPath}
+                className={activeLang === l.code ? 'on' : ''}
+                onClick={(e) => handleLinkClick(e, targetLangPath)}
+              >
+                {l.label}
+              </a>
+            );
+          })}
         </div>
       </nav>
     </header>
