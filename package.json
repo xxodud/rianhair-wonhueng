@@ -7,7 +7,8 @@
     "dev": "vite --port 5173 --host",
     "build": "vite build",
     "preview": "npm run build && wrangler dev",
-    "deploy": "npm run build && wrangler deploy"
+    "deploy": "npm run build && wrangler deploy",
+    "deploy:pages": "npm run build && wrangler pages deploy dist --project-name=riahnhair-wonheung-station --branch=main"
   },
   "dependencies": {
     "react": "^18.3.1",
