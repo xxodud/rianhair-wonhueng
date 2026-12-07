@@ -51,8 +51,8 @@ export default function DesignersPage({
                 <img
                   src={d.img}
                   alt={d.alt}
-                  width="533"
-                  height="800"
+                  width="800"
+                  height="1000"
                   loading="lazy"
                 />
                 <div className="designer-body">
